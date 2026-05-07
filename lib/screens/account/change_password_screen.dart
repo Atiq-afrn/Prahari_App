@@ -1,123 +1,489 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
-import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
 
-class ChangePasswordScreen extends StatefulWidget {
-  const ChangePasswordScreen({super.key});
+class BankDetailsScreen extends StatefulWidget {
+  const BankDetailsScreen({super.key});
 
   @override
-  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+  State<BankDetailsScreen> createState() => _BankDetailsScreenState();
 }
 
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
-  final _oldPasswordController = TextEditingController();
-  final _newPasswordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
+class _BankDetailsScreenState extends State<BankDetailsScreen> {
+  /// CONTROLLERS
+  final TextEditingController bankNameController =
+  TextEditingController();
 
-  double _passwordStrength = 0;
+  final TextEditingController accountHolderController =
+  TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    _newPasswordController.addListener(_updatePasswordStrength);
-  }
+  final TextEditingController accountNumberController =
+  TextEditingController();
 
-  void _updatePasswordStrength() {
-    final pass = _newPasswordController.text;
-    double strength = 0;
-    if (pass.length > 5) strength += 0.3;
-    if (pass.contains(RegExp(r'[A-Z]'))) strength += 0.3;
-    if (pass.contains(RegExp(r'[0-9]'))) strength += 0.2;
-    if (pass.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) strength += 0.2;
-    setState(() {
-      _passwordStrength = strength;
-    });
+  final TextEditingController ifscController =
+  TextEditingController();
+
+  /// SAMPLE DATA (API FRIENDLY)
+  List<Map<String, dynamic>> bankList = [
+    {
+      "bankName": "State Bank of India",
+      "holderName": "Ramesh Kumar",
+      "accountNumber": "XXXXXX4589",
+      "ifsc": "SBIN0004589",
+    }
+  ];
+
+  /// =========================
+  /// ADD / EDIT BANK DIALOG
+  /// =========================
+  void showBankDialog({Map<String, dynamic>? bank, int? index}) {
+    /// EDIT MODE
+    if (bank != null) {
+      bankNameController.text = bank["bankName"];
+      accountHolderController.text = bank["holderName"];
+      accountNumberController.text = bank["accountNumber"];
+      ifscController.text = bank["ifsc"];
+    } else {
+      /// ADD MODE
+      bankNameController.clear();
+      accountHolderController.clear();
+      accountNumberController.clear();
+      ifscController.clear();
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          titlePadding:
+          const EdgeInsets.fromLTRB(24, 22, 24, 10),
+          contentPadding:
+          const EdgeInsets.fromLTRB(24, 10, 24, 20),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.account_balance,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                bank == null
+                    ? "Add Bank Details"
+                    : "Edit Bank Details",
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                ),
+              ),
+            ],
+          ),
+
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CustomTextField(
+                  hintText: "Bank Name",
+                  controller: bankNameController,
+                  prefixIcon:
+                  const Icon(Icons.account_balance),
+                ),
+
+                const SizedBox(height: 14),
+
+                CustomTextField(
+                  hintText: "Account Holder Name",
+                  controller: accountHolderController,
+                  prefixIcon:
+                  const Icon(Icons.person_outline),
+                ),
+
+                const SizedBox(height: 14),
+
+                CustomTextField(
+                  hintText: "Account Number",
+                  controller: accountNumberController,
+                  keyboardType: TextInputType.number,
+                  maxLength: 18,
+                  prefixIcon:
+                  const Icon(Icons.credit_card),
+                ),
+
+                const SizedBox(height: 14),
+
+                CustomTextField(
+                  hintText: "IFSC Code",
+                  controller: ifscController,
+                  prefixIcon:
+                  const Icon(Icons.qr_code_2_outlined),
+                ),
+              ],
+            ),
+          ),
+
+          actionsPadding:
+          const EdgeInsets.fromLTRB(20, 0, 20, 20),
+
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize:
+                      const Size.fromHeight(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                        BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text("Cancel"),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: AppColors.primary,
+                      minimumSize:
+                      const Size.fromHeight(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                        BorderRadius.circular(14),
+                      ),
+                    ),
+
+                    onPressed: () {
+                      final bankData = {
+                        "bankName":
+                        bankNameController.text,
+                        "holderName":
+                        accountHolderController.text,
+                        "accountNumber":
+                        accountNumberController.text,
+                        "ifsc": ifscController.text,
+                      };
+
+                      setState(() {
+                        /// EDIT
+                        if (index != null) {
+                          bankList[index] = bankData;
+                        }
+
+                        /// ADD
+                        else {
+                          bankList.add(bankData);
+                        }
+                      });
+
+                      Navigator.pop(context);
+                    },
+
+                    child: Text(
+                      bank == null ? "Save" : "Update",
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          ],
+        );
+      },
+    );
   }
 
   @override
   void dispose() {
-    _oldPasswordController.dispose();
-    _newPasswordController.dispose();
-    _confirmPasswordController.dispose();
+    bankNameController.dispose();
+    accountHolderController.dispose();
+    accountNumberController.dispose();
+    ifscController.dispose();
     super.dispose();
-  }
-
-  Color _getStrengthColor() {
-    if (_passwordStrength <= 0.3) return AppColors.error;
-    if (_passwordStrength <= 0.6) return AppColors.warning;
-    return AppColors.success;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FB),
+
       appBar: AppBar(
-        title: const Text('Change Password'),
+        elevation: 0,
+        title: const Text("Bank Details"),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Your password must be at least 6 characters and should include a combination of numbers, letters and special characters (!@\$%).',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 32),
-            CustomTextField(
-              hintText: 'Current Password',
-              controller: _oldPasswordController,
-              isPassword: true,
-              prefixIcon: const Icon(Icons.lock_outline),
-            ),
-            const SizedBox(height: 24),
-            CustomTextField(
-              hintText: 'New Password',
-              controller: _newPasswordController,
-              isPassword: true,
-              prefixIcon: const Icon(Icons.lock_reset_outlined),
-            ),
-            const SizedBox(height: 12),
-            if (_newPasswordController.text.isNotEmpty) ...[
-              LinearProgressIndicator(
-                value: _passwordStrength,
-                backgroundColor: AppColors.border,
-                color: _getStrengthColor(),
-                minHeight: 6,
-                borderRadius: BorderRadius.circular(3),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _passwordStrength <= 0.3 ? 'Weak' : _passwordStrength <= 0.6 ? 'Medium' : 'Strong',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: _getStrengthColor(), fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-            ],
-            CustomTextField(
-              hintText: 'Confirm New Password',
-              controller: _confirmPasswordController,
-              isPassword: true,
-              prefixIcon: const Icon(Icons.lock_outline),
-            ),
-            const SizedBox(height: 40),
-            CustomButton(
-              text: 'Update Password',
-              onPressed: () {
-                if (_newPasswordController.text != _confirmPasswordController.text) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Passwords do not match')),
-                  );
-                  return;
-                }
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Password changed successfully')),
-                );
-                Navigator.pop(context);
-              },
-            ),
-          ],
+
+      /// ADD BANK BUTTON
+      floatingActionButton: FloatingActionButton.extended(
+        elevation: 0,
+        backgroundColor: AppColors.primary,
+        onPressed: () => showBankDialog(),
+        icon: const Icon(
+          Icons.add,
+          color: Colors.white,
         ),
+        label: const Text(
+          "Add Bank",
+          style: TextStyle(color: Colors.white),
+        ),
+      ),
+
+      body: bankList.isEmpty
+          ? const Center(
+        child: Text("No bank details added"),
+      )
+          : ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: bankList.length,
+        itemBuilder: (context, index) {
+          final bank = bankList[index];
+
+          return Container(
+            margin:
+            const EdgeInsets.only(bottom: 16),
+
+            decoration: BoxDecoration(
+              borderRadius:
+              BorderRadius.circular(28),
+
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF1E3C72),
+                  Color(0xFF2A5298),
+                ],
+              ),
+
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
+                children: [
+                  /// TOP ROW
+                  Row(
+                    mainAxisAlignment:
+                    MainAxisAlignment
+                        .spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding:
+                            const EdgeInsets
+                                .all(12),
+                            decoration:
+                            BoxDecoration(
+                              color: Colors.white
+                                  .withOpacity(.15),
+                              borderRadius:
+                              BorderRadius
+                                  .circular(
+                                  16),
+                            ),
+                            child: const Icon(
+                              Icons.account_balance,
+                              color: Colors.white,
+                            ),
+                          ),
+
+                          const SizedBox(width: 14),
+
+                          Column(
+                            crossAxisAlignment:
+                            CrossAxisAlignment
+                                .start,
+                            children: [
+                              Text(
+                                bank["bankName"],
+                                style:
+                                const TextStyle(
+                                  color:
+                                  Colors.white,
+                                  fontSize: 17,
+                                  fontWeight:
+                                  FontWeight
+                                      .w700,
+                                ),
+                              ),
+
+                              const SizedBox(
+                                  height: 4),
+
+                              const Text(
+                                "Primary Bank Account",
+                                style:
+                                TextStyle(
+                                  color: Colors
+                                      .white70,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      PopupMenuButton(
+                        iconColor: Colors.white,
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            child:
+                            const Text("Edit"),
+                            onTap: () {
+                              Future.delayed(
+                                Duration.zero,
+                                    () {
+                                  showBankDialog(
+                                    bank: bank,
+                                    index: index,
+                                  );
+                                },
+                              );
+                            },
+                          ),
+
+                          PopupMenuItem(
+                            child:
+                            const Text("Delete"),
+                            onTap: () {
+                              Future.delayed(
+                                Duration.zero,
+                                    () {
+                                  setState(() {
+                                    bankList
+                                        .removeAt(
+                                        index);
+                                  });
+                                },
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  /// ACCOUNT NUMBER
+                  Text(
+                    bank["accountNumber"],
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      letterSpacing: 2,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  Row(
+                    mainAxisAlignment:
+                    MainAxisAlignment
+                        .spaceBetween,
+                    children: [
+                      /// HOLDER
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                          CrossAxisAlignment
+                              .start,
+                          children: [
+                            const Text(
+                              "Account Holder",
+                              style: TextStyle(
+                                color:
+                                Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
+
+                            const SizedBox(
+                                height: 6),
+
+                            Text(
+                              bank["holderName"],
+                              style:
+                              const TextStyle(
+                                color:
+                                Colors.white,
+                                fontWeight:
+                                FontWeight
+                                    .w600,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      /// IFSC
+                      Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.end,
+                        children: [
+                          const Text(
+                            "IFSC",
+                            style: TextStyle(
+                              color:
+                              Colors.white70,
+                              fontSize: 11,
+                            ),
+                          ),
+
+                          const SizedBox(
+                              height: 6),
+
+                          Text(
+                            bank["ifsc"],
+                            style:
+                            const TextStyle(
+                              color: Colors.white,
+                              fontWeight:
+                              FontWeight.w600,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -14,14 +14,27 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   final _nameController = TextEditingController(text: 'Ramesh Kumar');
   final _emailController = TextEditingController(text: 'ramesh.kumar@example.com');
   final _phoneController = TextEditingController(text: '+91 9876543210');
-  final _addressController = TextEditingController(text: '123, Prahari HQ, New Delhi, India');
+  final _permanentAddressController = TextEditingController(text: '123, Aadhaar Colony, New Delhi, India');
+  final _currentAddressController = TextEditingController(text: '123, Prahari HQ, New Delhi, India');
+
+  void _showReadOnlyMessage() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Aadhaar data cannot be edited'),
+        behavior: SnackBarBehavior.floating,
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
-    _addressController.dispose();
+    _permanentAddressController.dispose();
+    _currentAddressController.dispose();
     super.dispose();
   }
 
@@ -48,18 +61,18 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                     ),
                     child: const Icon(Icons.person, size: 60, color: AppColors.primary),
                   ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: AppColors.secondary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
-                    ),
-                  ),
+                  // Positioned(
+                  //   bottom: 0,
+                  //   right: 0,
+                  //   child: Container(
+                  //     padding: const EdgeInsets.all(8),
+                  //     decoration: const BoxDecoration(
+                  //       color: AppColors.secondary,
+                  //       shape: BoxShape.circle,
+                  //     ),
+                  //     child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -68,6 +81,8 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
               hintText: 'Full Name',
               controller: _nameController,
               prefixIcon: const Icon(Icons.person_outline),
+              readOnly: true,
+              onTap: _showReadOnlyMessage,
             ),
             const SizedBox(height: 20),
             CustomTextField(
@@ -75,6 +90,8 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               prefixIcon: const Icon(Icons.email_outlined),
+              readOnly: true,
+              onTap: _showReadOnlyMessage,
             ),
             const SizedBox(height: 20),
             CustomTextField(
@@ -82,13 +99,24 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
               controller: _phoneController,
               keyboardType: TextInputType.phone,
               prefixIcon: const Icon(Icons.phone_outlined),
+              readOnly: true,
+              onTap: _showReadOnlyMessage,
             ),
             const SizedBox(height: 20),
             CustomTextField(
-              hintText: 'Address',
-              controller: _addressController,
-              maxLines: 3,
+              hintText: 'Permanent Address (from Aadhaar)',
+              controller: _permanentAddressController,
+              maxLines: 2,
               prefixIcon: const Icon(Icons.home_outlined),
+              readOnly: true,
+              onTap: _showReadOnlyMessage,
+            ),
+            const SizedBox(height: 20),
+            CustomTextField(
+              hintText: 'Current Address',
+              controller: _currentAddressController,
+              maxLines: 2,
+              prefixIcon: const Icon(Icons.location_on_outlined),
             ),
             const SizedBox(height: 40),
             CustomButton(

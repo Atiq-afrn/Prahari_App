@@ -12,6 +12,8 @@ class CustomTextField extends StatefulWidget {
 
   /// ✅ ADD THIS
   final int? maxLength;
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   const CustomTextField({
     super.key,
@@ -22,6 +24,8 @@ class CustomTextField extends StatefulWidget {
     this.prefixIcon,
     this.maxLines = 1,
     this.maxLength,
+    this.readOnly = false,
+    this.onTap,
   });
 
   @override
@@ -44,6 +48,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
       keyboardType: widget.keyboardType,
       obscureText: _obscureText,
       maxLines: widget.maxLines,
+      readOnly: widget.readOnly,
+      onTap: widget.onTap,
 
       /// ✅ LIMIT LENGTH
       maxLength: widget.maxLength,

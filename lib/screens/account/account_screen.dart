@@ -64,9 +64,9 @@ class AccountScreen extends StatelessWidget {
             ),
             _buildSection(
               context,
-              title: 'Change Password',
-              icon: Icons.lock_outline,
-              onTap: () => _open(context, const ChangePasswordScreen()),
+              title: 'Add  Bank Details',
+              icon: Icons.account_balance,
+              onTap: () => _open(context, const BankDetailsScreen()),
             ),
             const SizedBox(height: 24),
             Align(
