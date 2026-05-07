@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:prahari/screens/cases/my_cases_screen.dart';
+import 'package:prahari/screens/challans/my_challans_screen.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../providers/auth_provider.dart';
@@ -7,6 +9,8 @@ import '../../providers/navigation_provider.dart';
 import '../../widgets/case_list_item.dart';
 import '../../widgets/challan_list_item.dart';
 import '../../widgets/metric_card.dart';
+import '../cases/case_details_screen.dart';
+import '../challans/challan_details_screen.dart';
 import '../notifications/notification_screen.dart';
 import '../splash/splash_screen.dart';
 
@@ -44,78 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-
-      /// 🔹 CLEAN DRAWER
-      drawer: Drawer(
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 40, 16, 16),
-              decoration: const BoxDecoration(
-                gradient: AppColors.primaryGradient,
-              ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 26,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.person, color: AppColors.primary),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text("Ramesh Kumar",
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(color: Colors.white)),
-                      const SizedBox(height: 2),
-                      Text("PR12345",
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: Colors.white70)),
-                    ],
-                  )
-                ],
-              ),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text('Home'),
-              onTap: () => Navigator.pop(context),
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: const Text('Settings'),
-              onTap: () => Navigator.pop(context),
-            ),
-
-            const Spacer(),
-
-            ListTile(
-              leading: const Icon(Icons.logout, color: AppColors.error),
-              title: const Text('Logout',
-                  style: TextStyle(color: AppColors.error)),
-              onTap: () async {
-                await context.read<AuthProvider>().logout();
-                if (context.mounted) {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SplashScreen()),
-                        (route) => false,
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: 10),
-          ],
-        ),
-      ),
-
       body: Consumer<DashboardProvider>(
         builder: (context, data, _) {
           if (data.isLoading) {
@@ -163,12 +95,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 6),
 
-                  ...data.recentCases
-                      .take(3)
-                      .map((e) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: CaseListItem(caseData: e),
-                  )),
+                  ...data.recentCases.take(3).map((e) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: CaseListItem(
+                          caseData: e,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => MyCasesScreen()
+                                    //CaseDetailsScreen(caseData: e),
+                              ),
+                            );
+                          },
+                        ),
+                      )),
 
                   const SizedBox(height: 14),
 
@@ -180,12 +121,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 6),
 
-                  ...data.recentChallans
-                      .take(3)
-                      .map((e) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: ChallanListItem(challanData: e),
-                  )),
+                  ...data.recentChallans.take(3).map((e) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: ChallanListItem(
+                          challanData: e,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => MyChallansScreen()
+                                    //ChallanDetailsScreen(challanData: e),
+                              ),
+                            );
+                          },
+                        ),
+                      )),
                 ],
               ),
             ),
